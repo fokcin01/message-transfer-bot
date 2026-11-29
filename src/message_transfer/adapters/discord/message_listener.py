@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 
-class MessageListener(commands.Cog):
+class DiscordMessageListener(commands.Cog):
   #  def __init__(self, message_service):
       #  self.message_service = message_service
 
