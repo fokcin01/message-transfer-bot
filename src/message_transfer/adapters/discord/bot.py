@@ -2,6 +2,8 @@ import discord
 from discord.ext import commands
 from message_transfer.config.settings import DiscordBotSettings
 from message_transfer.adapters.discord.message_listener import DiscordMessageListener
+from message_transfer.service.message_service import MessageService
+from message_transfer.adapters.discord.message_sender import DiscordMessageSender
 
 class DiscordBot (commands.Bot):
     def __init__(self, settings: DiscordBotSettings):
@@ -17,7 +19,9 @@ class DiscordBot (commands.Bot):
         )
 
     async def setup_hook(self):
-        listener = DiscordMessageListener()
+        sender = DiscordMessageSender(self)
+        message_service = MessageService(sender, 1576594813095256064)
+        listener = DiscordMessageListener(message_service)
         await self.add_cog(listener)
 
     async def on_ready(self):
