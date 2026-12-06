@@ -6,3 +6,4 @@ class MediaType(Enum):
     AUDIO = "audio"
     GIF = "gif"
     FILE = "file"
+    UNKNOWN = "unknown"

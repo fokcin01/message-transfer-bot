@@ -2,15 +2,17 @@
 import discord
 from discord.ext import commands
 
+from message_transfer.models.transfer_message import TransferMessage
+
 
 class DiscordMessageSender:
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    async def send_message(self, channel_id: int, content: str) -> discord.Message | None:
+    async def send_message(self, transfer_message : TransferMessage) -> discord.Message | None:
         try:
-            channel = self.bot.get_channel(channel_id)
-            message = await channel.send(content)
+            channel = self.bot.get_channel(transfer_message.channel_id)
+            message = await channel.send(transfer_message.content)
 
             return message
 
