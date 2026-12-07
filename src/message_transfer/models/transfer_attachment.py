@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from message_transfer.models import MediaType
+from message_transfer.models.media_type import MediaType
 
 @dataclass
 class TransferAttachment:

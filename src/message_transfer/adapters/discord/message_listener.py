@@ -15,6 +15,8 @@ class DiscordMessageListener(commands.Cog):
             return
         if message.guild is None:
             return
+        if message.webhook_id is not None:
+            return
 
         mapped_message = map_message(message)
 

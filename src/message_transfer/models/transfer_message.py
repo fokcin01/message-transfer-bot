@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from message_transfer.models import TransferAttachment
+from message_transfer.models.transfer_attachment import TransferAttachment
 @dataclass
 class TransferMessage:
 

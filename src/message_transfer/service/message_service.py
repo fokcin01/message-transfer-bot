@@ -17,4 +17,4 @@ class MessageService:
             if target["platform"] != "discord":
                 continue
 
-            await self.message_sender.send_message(int(target["channel_id"]), transfer_message.content)
+            await self.message_sender.send_message(int(target["channel_id"]), transfer_message)
