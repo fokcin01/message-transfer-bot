@@ -51,6 +51,36 @@ class ChannelRepository:
         await connection.commit()
         return inserted
 
+    async def get_channels_with_group_names(self) -> list[dict]:
+        connection = self.get_connection()
+
+        async with connection.execute(
+                """
+                SELECT c.platform,
+                       c.channel_id,
+                       c.guild_id,
+                       c.group_id,
+                       g.group_name
+                FROM channels AS c
+                         JOIN sync_groups AS g
+                              ON c.group_id = g.group_id
+                WHERE c.enabled = 1
+                ORDER BY g.group_name, c.channel_id
+                """
+        ) as cursor:
+            rows = await cursor.fetchall()
+
+        return [
+            {
+                "platform": row[0],
+                "channel_id": row[1],
+                "guild_id": row[2],
+                "group_id": row[3],
+                "group_name": row[4]
+            }
+            for row in rows
+        ]
+
     async def remove_channel(
         self,
         platform: str,
