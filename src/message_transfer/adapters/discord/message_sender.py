@@ -6,14 +6,14 @@ import aiohttp
 import discord
 from discord.ext import commands
 
-from message_transfer.adapters.discord.attachment_downloader import DiscordAttachmentDownloader
+from message_transfer.service.attachment_downloader import AttachmentDownloader
 from message_transfer.models.transfer_message import TransferMessage
 
 
 class DiscordMessageSender:
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.downloader = DiscordAttachmentDownloader()
+        self.downloader = AttachmentDownloader()
 
         self.webhook_cache: dict[int, discord.Webhook] = {}
         self.webhook_locks: dict[int, asyncio.Lock] = {}
@@ -118,7 +118,7 @@ class DiscordMessageSender:
 
             return await webhook.send(
                 content=transfer_message.content or None,
-                username=transfer_message.author_name,
+                username=f"{transfer_message.author_name} [{transfer_message.platform.capitalize()}]",
                 avatar_url=transfer_message.author_avatar_url,
                 files=files,
                 wait=True,

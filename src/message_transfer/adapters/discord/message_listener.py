@@ -11,6 +11,17 @@ class DiscordMessageListener(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
+
+        print(
+            f"[DISCORD EVENT] "
+            f"author={message.author} "
+            f"bot={message.author.bot} "
+            f"webhook={message.webhook_id} "
+            f"channel={message.channel.id} "
+            f"content={message.content!r}",
+            flush=True
+        )
+
         if message.author.bot:
             return
         if message.guild is None:

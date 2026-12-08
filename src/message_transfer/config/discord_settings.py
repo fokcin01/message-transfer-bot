@@ -10,6 +10,9 @@ class DiscordBotSettings:
         self.database_path = os.getenv("DATABASE_PATH")
         self.log_level = os.getenv("LOG_LEVEL")
 
+        guild_id = os.getenv("DISCORD_GUILD_ID")
+        self.guild_id = int(guild_id) if guild_id else None
+
         self.validate()
 
     def validate(self):
