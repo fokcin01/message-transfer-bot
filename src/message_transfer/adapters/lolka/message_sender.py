@@ -1,4 +1,7 @@
+
+import io
 import os
+
 import aiohttp
 import lolka
 from dotenv import load_dotenv
@@ -6,6 +9,7 @@ from lolka.ext import commands
 
 from message_transfer.models.transfer_message import TransferMessage
 from message_transfer.service.attachment_downloader import AttachmentDownloader
+
 
 
 class LolkaMessageSender:
