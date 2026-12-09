@@ -1,9 +1,14 @@
+import logging
+
 import lolka
 from lolka import app_commands
 from lolka.ext import commands
 
 from message_transfer.repository.channel_repository import ChannelRepository
 from message_transfer.repository.sync_group_repository import SyncGroupRepository
+from message_transfer.service.lolka_webhook_service import LolkaWebhookService
+
+logger = logging.getLogger(__name__)
 
 
 @app_commands.guild_only()
@@ -12,9 +17,11 @@ class ChannelCommands(commands.GroupCog, group_name="channel"):
         self,
         channel_repository: ChannelRepository,
         group_repository: SyncGroupRepository,
+        webhook_service: LolkaWebhookService,
     ) -> None:
         self.channel_repository = channel_repository
         self.group_repository = group_repository
+        self.webhook_service = webhook_service
 
     @app_commands.command(name="add", description="Add this channel to a synchronization group")
     async def add(self, interaction: lolka.Interaction, group_name: str) -> None:
@@ -27,6 +34,10 @@ class ChannelCommands(commands.GroupCog, group_name="channel"):
             return
 
         group_name = group_name.strip()
+        if not group_name:
+            await interaction.followup.send("Group name cannot be empty.", ephemeral=True)
+            return
+
         group_id = await self.group_repository.get_group_by_name(group_name)
         if group_id is None:
             await interaction.followup.send(
@@ -42,6 +53,16 @@ class ChannelCommands(commands.GroupCog, group_name="channel"):
                 else f"This channel already belongs to group ID {existing['group_id']}."
             )
             await interaction.followup.send(response, ephemeral=True)
+            return
+
+        try:
+            await self.webhook_service.ensure_webhook(int(interaction.channel_id))
+        except (lolka.HTTPException, RuntimeError, ValueError):
+            logger.exception("Lolka: cannot prepare webhook for channel %s", interaction.channel_id)
+            await interaction.followup.send(
+                "Cannot create this channel's webhook. Check bot permissions "
+                "(Manage Webhooks) and server logs.", ephemeral=True
+            )
             return
 
         added = await self.channel_repository.add_channel(
@@ -66,8 +87,7 @@ class ChannelCommands(commands.GroupCog, group_name="channel"):
         removed = await self.channel_repository.remove_channel("lolka", interaction.channel_id)
         await interaction.followup.send(
             "Channel removed from synchronization."
-            if removed else "This channel is not registered.",
-            ephemeral=True,
+            if removed else "This channel is not registered.", ephemeral=True
         )
 
     @app_commands.command(name="list", description="List registered channels")
